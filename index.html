@@ -1,0 +1,984 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#163440">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src 'self'; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./icon-180.png"><link rel="icon" href="./icon-192.png">
+<title>Fieldnotes Pocket · 1.0</title>
+<style>
+:root{color-scheme:light;--bg:#edf3f2;--dot:#d4e1df;--card:#fff;--pale:#ebf2f1;--ink:#193941;--sub:#536e76;--rule:#d4e2df;--green:#046f6b;--picked:#056a66;--orange:#dd501e;--danger:#b94422;--tint:#def3ec;--cap:#173540;--bar:#284b56;--safe:max(10px,env(safe-area-inset-bottom));--shadow:0 3px 11px #1838380d}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#12242c;--dot:#28404a;--card:#1b313a;--pale:#263f47;--ink:#e1f1f1;--sub:#abc4c9;--rule:#35535b;--green:#77dad0;--picked:#0d706c;--tint:#1a4948;--orange:#f36634;--danger:#ff9467;--cap:#0d242e;--bar:#26434e}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);overscroll-behavior:none;overflow:hidden}
+button,input,select{appearance:none;color:inherit;font:inherit;border:0;background:none;margin:0;min-width:0}
+button,select{min-height:44px;cursor:pointer;font-weight:550;touch-action:manipulation}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;border-radius:11px}
+button:disabled{opacity:.42;cursor:default}
+button:active:enabled{transform:scale(.97)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e58446;outline-offset:-3px}
+[hidden]{display:none!important}
+svg{width:20px;height:20px;stroke-width:1.8;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none;pointer-events:none}
+.ell{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#shell{height:100vh;height:100dvh;display:flex;flex-flow:column;max-width:100%;margin:auto;user-select:none;-webkit-user-select:none}
+#top{background:var(--cap);color:#fff;display:flex;gap:9px;align-items:center;padding:calc(9px + env(safe-area-inset-top)) max(11px,env(safe-area-inset-right)) 9px max(15px,env(safe-area-inset-left));flex:none}
+#brand{color:#9de1d6;display:flex}#brand svg{width:27px;height:27px}
+#head{min-width:0;flex:1}
+#word{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase;color:#a0d7d2;letter-spacing:1.45px;font-weight:650;font-size:10px;margin-bottom:4px}
+#title{font-size:16px;font-weight:550;letter-spacing:-.18px}
+#open{color:#ebffff;background:var(--bar);font-size:13px}
+#more{padding:0;width:39px;margin-left:-6px}
+#map{flex:1;min-height:0;position:relative;overflow:hidden;background:radial-gradient(var(--dot) .9px,transparent 1px) 0 0 / 15px 15px}
+#plan{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-touch-callout:none}
+#plan:active{cursor:grabbing}
+#levels{position:absolute;display:flex;gap:4px;scrollbar-width:none;overscroll-behavior:contain;overflow:auto;top:7px;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));align-items:center}
+#levels::-webkit-scrollbar,.tabs::-webkit-scrollbar{display:none}
+#levels button{padding:0;min-width:44px;flex:1}
+#levels span{display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--card);font-size:12px;font-weight:600;color:var(--sub);min-width:42px;max-width:82px;padding:0 6px;height:34px;border:1px solid var(--rule);box-shadow:var(--shadow)}
+#levels b{font-weight:inherit}
+#levels button[aria-pressed=true] span{background:var(--picked);color:white;border-color:transparent}
+#levels.vertical{flex-direction:column;gap:0;left:max(7px,env(safe-area-inset-left));right:auto;bottom:34px;top:6px;justify-content:flex-start}
+#levels.vertical button{flex:1 0 44px;min-height:44px}
+#levels.vertical span{max-width:54px}
+#levels:not(.vertical) button{max-width:100px}
+#levels:not(.vertical){justify-content:safe center}
+#quick,#hint,#note,#busy{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100% - 16px)}
+#hint{bottom:11px;font-size:12px;color:var(--sub);pointer-events:none;background:var(--bg);padding:3px 9px;border-radius:8px}
+#quick{bottom:14px;gap:8px}#frame{width:46px;min-height:46px;padding:0;color:var(--green);justify-content:center}
+#zoom,.float{display:flex;align-items:center;border:1px solid var(--rule);background:var(--card);padding:2px;border-radius:14px;box-shadow:var(--shadow)}
+#zoom button{font-size:21px;min-width:44px;padding:0 10px}
+#zoom #fit{font-size:13px;min-width:55px;color:var(--green);font-variant-numeric:tabular-nums}
+#load{font-size:13px;background:var(--picked);color:#fff;min-height:46px;box-shadow:var(--shadow);padding:0 15px}
+#load.on{background:var(--card);color:var(--green);border:1px solid var(--green)}
+#note,#busy{padding:10px 14px;background:#12313e;color:#fff;border-radius:12px;text-align:center;justify-content:center;font-size:13px;box-shadow:var(--shadow);pointer-events:none;z-index:10}
+#note{bottom:77px;line-height:1.4}
+#busy{top:59px;pointer-events:auto;padding:0 6px 0 15px}
+#busy button{color:#95eadd;font-size:13px}
+#dock{position:relative;flex:none;background:var(--card);padding:0 max(12px,env(safe-area-inset-right)) var(--safe) max(12px,env(safe-area-inset-left));border-top:1px solid var(--rule)}
+#dockInner{margin:auto;max-width:740px}
+#where{display:flex;align-items:center;gap:7px;padding:12px 0}
+#pinInfo{display:flex;flex:1;min-width:0;gap:8px;text-align:left;justify-content:flex-start;padding:0 2px;line-height:1.35}
+#pinInfo>svg{color:var(--orange)}
+#pinInfo>span{display:flex;flex-direction:column;min-width:0}
+#area{font-size:14px;font-weight:600}
+#sheet{color:var(--sub);font-size:12px;font-weight:450}
+#stat{color:var(--green);font-size:11px}
+#mode,.seg{display:flex;border-radius:13px;background:var(--pale);padding:3px}
+#mode button,.seg button{color:var(--sub);font-size:13px;white-space:nowrap;padding:0 12px;border-radius:10px}
+#mode [aria-pressed=true],.seg [aria-pressed=true]{background:var(--picked);color:#fff}
+#nav{display:flex;border-top:1px solid var(--rule);padding-top:6px}
+#nav button{flex:1;flex-direction:column;gap:5px;font-size:11.5px;min-height:54px;padding:4px 1px;color:var(--sub);white-space:nowrap;position:relative}
+#nav button.active{color:var(--green);background:var(--tint)}
+#nav svg{width:22px;height:22px}
+#sdBadge{position:absolute;top:1px;left:calc(50% + 3px);background:var(--picked);color:#fff;border-radius:7px;line-height:16px;min-width:25px;font-size:10px;letter-spacing:0;border:1px solid var(--card);padding:0 4px}
+#tray{width:min(100%,550px);margin:auto auto 0;max-width:100vw;max-height:88vh;max-height:88dvh;color:var(--ink);background:var(--card);border:none;border-radius:22px 22px 0 0;padding:0 0 var(--safe);overflow:hidden;box-shadow:0 -5px 50px #06192624}
+#tray[open]{display:flex;flex-direction:column}
+#tray::backdrop{background:#0b24316e;backdrop-filter:blur(1px)}
+#bar{padding:12px 15px 9px 19px;display:flex;align-items:center;gap:9px;flex:none}
+#bar h2{font-size:19px;margin:0;flex:1;letter-spacing:-.5px}
+#bar button{background:var(--pale);width:44px}
+#body{min-height:0;padding:3px 17px 12px;display:flex;flex-direction:column;gap:13px;overflow:auto;overscroll-behavior:contain}
+#body>*{flex-shrink:0}
+#body p,#body small{font-size:13px;line-height:1.5;color:var(--sub);margin:0}
+#body small{display:block;font-size:12px}
+#body h3{font-size:13px;margin:3px 0 0;font-weight:650}
+#body input[type=search],#body select{display:block;width:100%;font-size:16px;min-height:44px;border-radius:11px;padding:10px 12px;background:var(--pale);color:var(--ink);border:1px solid var(--rule)}
+#body select{appearance:auto}
+#body label{font-weight:550;color:var(--sub);display:grid;gap:5px;font-size:12px}
+#body strong,#body span{overflow-wrap:anywhere}
+#body progress{width:100%;accent-color:var(--green)}
+.line{display:flex;align-items:center;gap:9px}
+.line>*{flex:1;min-width:0}
+.main,.muted,.warn,.row{font-size:14px;min-height:46px;line-height:1.3;padding:10px 12px}
+.main{background:var(--picked);color:#fff}
+.muted,.warn{background:var(--pale);color:var(--green)}
+.warn{color:var(--danger)}
+.seg button{flex:1;min-width:36px;padding:0 4px;font-size:14px;font-weight:600}
+.rows{display:flex;flex-direction:column;border-top:1px solid var(--rule)}
+.row{width:100%;border-bottom:1px solid var(--rule);border-radius:0;text-align:left;display:flex;justify-content:flex-start;align-items:center;gap:10px;padding:11px 3px}
+.row>span{display:block;flex:1;min-width:0}
+.row>svg{width:19px;color:var(--green)}
+.row.marked{color:var(--green)}
+.row small{font-weight:400}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--sub);flex:none}
+.tag,.counter{border-radius:9px;padding:6px 9px;font-size:12px;color:var(--green);background:var(--tint);font-weight:600;white-space:nowrap}
+.row .tag{flex:none}
+.check{width:23px;height:23px;flex:0 0 auto;border:1px solid var(--rule);border-radius:7px;display:grid;place-items:center}
+.marked .check{background:var(--picked);color:white;border-color:var(--picked)}
+.check svg{width:16px}
+#body .message{font-size:13px;padding:11px 14px;border-radius:12px;background:var(--pale);color:var(--sub)}
+#body .alert{color:var(--danger)}
+#actions{display:flex;align-items:center;gap:8px;padding:10px 17px 4px;flex:none;border-top:1px solid var(--rule)}
+#actions:empty{display:none}#actions button{flex:1}
+#actions .main{flex:1.6}#actions button{min-width:115px}#levels.vertical{scrollbar-width:none}#more{width:44px}#frame svg{width:19px;height:19px}
+@media(max-width:365px){#quick{gap:5px}#load{padding:0 10px}#where{gap:4px}#actions button{min-width:98px;padding-inline:5px}}
+@media(max-height:620px){#hint{display:none}#body{gap:9px}}
+@media(min-width:780px){#top{padding:13px 24px}#levels.vertical{left:4%}#levels.vertical span{height:40px;min-width:53px}#levels:not(.vertical){top:16px}#levels:not(.vertical) span{min-width:58px}#dock{padding-bottom:9px}#dockInner{display:flex;max-width:960px;gap:30px}#where{flex:1.2}#nav{border-top:none;flex:1;padding-top:6px}#nav button{min-height:60px}#tray{margin:auto;border-radius:19px}#hint{font-size:13px}#quick{bottom:20px}}
+@media(max-width:365px){#top{padding-left:10px;padding-right:8px;gap:6px}#open{padding:0 9px}#word{letter-spacing:1px;font-size:9px}#dock{padding-inline:8px}#pinInfo{gap:5px}#mode button{padding:0 9px;font-size:12px}#area{font-size:13px}#nav button{font-size:11px}#where{padding:7px 0}#levels{gap:1px}#levels span{min-width:39px}#levels button{min-width:41px}#bar h2{font-size:17px}#body{gap:10px}}
+@media(max-height:520px) and (orientation:landscape){#shell{display:grid;grid-template-columns:minmax(0,1fr) 190px;grid-template-rows:auto 1fr}#top{grid-column:2;grid-row:1;padding:5px 6px 5px 11px;gap:3px}#brand,#open span,#hint{display:none}#open{width:40px}#word{font-size:9px;letter-spacing:.5px}#title{font-size:13px}#map{grid-column:1;grid-row:1/-1}#dock{grid-column:2;grid-row:2;padding:4px max(9px,env(safe-area-inset-right)) 4px 9px;overflow:auto}#where,#dockInner{display:block;padding:0}#mode{margin:4px 0 7px}#mode button{flex:1;font-size:12px;padding:0 5px}#pinInfo{width:100%;min-height:54px}#nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}#nav button{min-height:53px}#levels.vertical{bottom:5px;left:max(6px,env(safe-area-inset-left))}#levels:not(.vertical){top:2px}#quick{bottom:6px}#tray{margin:auto;border-radius:19px;max-height:96dvh}}
+@media(prefers-reduced-motion:no-preference){#tray[open]{animation:enter .18s ease-out}@keyframes enter{from{transform:translateY(16px);opacity:.3}}}
+</style>
+</head>
+<body>
+<main id="shell">
+<header id="top"><div id="brand" data-ico="stack"></div><div id="head"><span id="word">Fieldnotes Pocket</span><div id="title" class="ell">Opening…</div></div><button id="open" data-ico="open" aria-label="Open mobile project"><span>Open</span></button><button id="more" data-ico="more" aria-label="Project and settings"></button></header>
+<section id="map" aria-label="Drawing viewer">
+<canvas id="plan" role="img" tabindex="0" aria-label="Building plan"></canvas>
+<div id="levels" role="group" aria-label="Floors"></div>
+<div id="hint">Drag to rotate · Tap a floor to open</div>
+<div id="quick" hidden><div id="zoom"><button id="minus" aria-label="Zoom out">−</button><button id="fit" aria-label="Fit building">Fit</button><button id="plus" aria-label="Zoom in">+</button></div><button id="frame" class="float" data-ico="zoom" aria-label="Zoom to drawing"></button><button id="load">Load SD</button></div>
+<div id="busy" hidden role="status"><span></span><button id="cancelLoad">Stop</button></div>
+<div id="note" hidden role="status"></div>
+</section>
+<footer id="dock"><div id="dockInner">
+<div id="where">
+<button id="pinInfo" aria-label="Location and drawing" data-ico="pin"><span><span id="area" class="ell"></span><span id="sheet" class="ell"></span><span id="stat" class="ell" hidden></span></span></button>
+<div id="mode" role="group" aria-label="View"><button id="two">2D Plan</button><button id="three">3D Stack</button></div>
+</div>
+<nav id="nav"><button id="drawings" data-ico="drawing">Drawings<span id="sdBadge">0/3</span></button><button id="layers" data-ico="layers">Layers</button><button id="coverage" data-ico="chart">Coverage</button><button id="views" data-ico="target">Views</button></nav>
+</div></footer>
+</main>
+<input id="file" type="file" hidden>
+<dialog id="tray" aria-labelledby="trayTitle">
+<div id="bar"><h2 id="trayTitle"></h2><button id="close" aria-label="Close" data-ico="close"></button></div><div id="body"></div><div id="actions"></div>
+</dialog>
+<script>
+(()=>{
+'use strict';
+// Fieldnotes Pocket 1.0. A small checked index followed by seekable raster blocks.
+const signature='FNPOCK01',MiB=1048576;
+const crcTable=Uint32Array.from({length:256},(_,n)=>{for(let j=0;j<8;j++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+function crc32(a){let v=-1;for(let i=0;i<a.length;i++)v=crcTable[(v^a[i])&255]^(v>>>8);return (v^-1)>>>0}
+
+const $=s=>document.getElementById(s),cv=$('plan'),ctx=cv.getContext('2d'),tray=$('tray'),body=$('body'),actions=$('actions');
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),tick=()=>new Promise(r=>setTimeout(r,0));
+const icons={
+ stack:'M2 7 12 2 22 7 12 12Z M2 12l10 5 10-5 M2 17l10 5 10-5',
+ layers:'M2 8 12 3 22 8 12 13Z M2 13l10 5 10-5 M6 18l6 3 6-3',
+ pin:'M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 1 1 14 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+ more:'M4 12h.1M12 12h.1M20 12h.1',
+ drawing:'M3 3h18v18H3z M3 10h11V3 M10 10v5 M10 19v2 M15 15h6',
+ open:'M2 9V5q0-1 1-1h6l3 3h7q2 0 2 2 M2 10h20l-2 9q0 1-1 1H5q-1 0-1-1Z',
+ chart:'M3 20h18 M6 16v-5 M12 16V4 M18 16V8',
+ target:'M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0 M12 1v5 M12 18v5 M1 12h5 M18 12h5 M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+ close:'M6 6l12 12 M18 6 6 18',check:'M4 12l5 5L20 6',next:'m9 5 7 7-7 7',zoom:'M18 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M17 16l5 5M11 6v8M7 10h8'
+};
+function icon(k){
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path');
+ svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');path.setAttribute('d',icons[k]);
+ if(k==='more')path.setAttribute('stroke-width','3.3');svg.append(path);return svg
+}
+document.querySelectorAll('[data-ico]').forEach(el=>el.prepend(icon(el.dataset.ico)));
+function node(type,txt='',cl='',parent=body){const e=document.createElement(type);e.className=cl;e.textContent=txt;parent?.append(e);return e}
+function btn(txt,fn,cls='muted',parent=body){const b=node('button',txt,cls,parent);b.onclick=fn;return b}
+function press(b,on){b.setAttribute('aria-pressed',!!on)}
+function panel(title){
+ $('trayTitle').textContent=title;body.replaceChildren();actions.replaceChildren();
+ if(!tray.open)tray.showModal();body.scrollTop=0;$('close').focus({preventScroll:true})
+}
+function close(){if(tray.open)tray.close()}
+$('close').onclick=close;
+tray.addEventListener('click',e=>{if(e.target===tray&&e.clientY<tray.getBoundingClientRect().top)close()});
+function row(parent,label,sub,fn,marked,tag){
+ const b=btn('',fn,'row',parent);
+ if(marked!==undefined){
+  press(b,marked);b.classList.toggle('marked',marked);const box=node('i','','check',b);
+  if(marked)box.append(icon('check'))
+ }
+ const span=node('span',label,'',b);if(sub)node('small',sub,'',span);
+ if(tag)node('span',tag,'tag',b);else if(marked===undefined)b.append(icon('next'));
+ return b
+}
+function picker(parent,label,list,idx,fn){
+ const l=node('label',label,'',parent),s=node('select','','',l);
+ list.forEach((v,i)=>s.add(new Option(v,i)));s.selectedIndex=idx;s.onchange=()=>fn(s.selectedIndex);return s
+}
+let timer;
+function note(s,ms=3000){
+ clearTimeout(timer);$('note').textContent=s;$('note').hidden=false;
+ timer=setTimeout(()=>$('note').hidden=true,ms)
+}
+function error(msg){panel('Could not open project');node('p',msg,'message alert');node('p','Export a .fieldnotes-mobile file from the Pocket edition of Plan Studio. Your current view is unchanged.');btn('Choose another file',chooseFile,'main',actions)}
+function chooseFile(){close();$('file').value='';$('file').click()}
+const reduce=matchMedia('(prefers-reduced-motion:reduce)');
+let P=null,level=0,flat=false,worldX=0,worldY=0,zoom=1,panX=0,panY=0,yaw=-.245,tilt=.45,rotation=0;
+let limit=3,coverage=false,campaign=0,classification=0,showLayers=new Set(),hideLocation=false,selectedIndex=-1;
+let renderID=0,openToken=0;
+const floor=()=>P.floors[level],sheets=()=>P.floors.flatMap(f=>f.sheets),cap=()=>limit===0?Infinity:limit;
+const place=(a,x,y)=>[a[0]*x+a[2]*y+a[4],a[1]*x+a[3]*y+a[5]];
+const mul=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],...place(a,b[4],b[5])];
+function inv(a,x,y){let u=x-a[4],v=y-a[5],det=a[0]*a[3]-a[1]*a[2];return [(u*a[3]-v*a[2])/det,(v*a[0]-u*a[1])/det]}
+function inside(poly,x=worldX,y=worldY){
+ let hit=false;
+ for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+  const [a,b]=poly[i],[c,d]=poly[j];
+  if((b>y)!=(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit
+ }return hit
+}
+const under=(s,x=worldX,y=worldY)=>inside(s.shape,x,y)&&!s.holes.some(p=>inside(p,x,y));
+const currentSheet=()=>floor().sheets[selectedIndex]||[...floor().sheets].reverse().find(s=>under(s));
+function findSpot(s){
+ const [x,y]=place(s.matrix,.5,.5);if(under(s,x,y))return [x,y];
+ const pts=s.shape,avg=[0,1].map(i=>pts.reduce((sum,p)=>sum+p[i],0)/pts.length);
+ if(under(s,...avg))return avg;
+ for(let i=0;i<pts.length;i++){let p=pts[i],q=pts[(i+1)%pts.length];let a=(p[0]+q[0])/2,b=(p[1]+q[1])/2;
+  for(let f of [.002,-.002,.15,-.15]){let u=a+f*(p[1]-q[1]),v=b+f*(q[0]-p[0]);if(under(s,u,v))return [u,v]}
+ }return pts[0]
+}
+function fact(r){return r.coverage.find(c=>c[0]===campaign&&c[1]===classification)}
+function result(r){
+ let a=fact(r);if(!a)return 'Unassigned';
+ return a[2]+(a[3]!=null?' · '+(+a[3].toFixed(1))+'%':'')
+}
+const records=()=>floor().records.filter(r=>showLayers.has(r.layer));
+const zone=()=>records().find(r=>r.kind==='zone'&&inside(r.points));
+
+const decodeText=new TextDecoder(),finite=Number.isFinite;
+const check=(ok,msg='Invalid mobile project. Export a new copy from Studio.')=>{if(!ok)throw Error(msg)};
+function checkIndex(p,n){
+ const list=(x,max=20000)=>Array.isArray(x)&&x.length<=max,txt=s=>typeof s==='string'&&s.length<1024,idx=(i,a)=>Number.isInteger(i)&&i>=0&&i<a.length,
+ nums=(x,num)=>list(x,num)&&x.length===num&&x.every(finite),point=q=>nums(q,2),poly=(a,num=3)=>list(a,10000)&&a.length>=num&&a.every(point),color=s=>typeof s==='string'&&/^#[a-f0-9]{6}$/i.test(s);
+ check(p.version===1&&txt(p.name)&&nums(p.bounds,4)&&p.bounds[2]>0&&p.bounds[3]>0&&list(p.floors)&&idx(p.active,p.floors));
+ check([p.campaigns,p.classes,p.layers].every(a=>list(a)&&a.every(txt))&&list(p.views)&&nums(p.scope,2));
+ let cursor=0;
+ function block(d,max){
+  check(nums(d,5)&&d.every(Number.isSafeInteger)&&d[0]===cursor&&d[1]>0&&d[1]<=20*MiB&&d[2]>0&&d[3]>0&&Math.max(d[2],d[3])<=max);
+  cursor+=d[1];check(cursor<=n,'Incomplete image data. Copy the whole file and try again.')
+ }
+ for(const f of p.floors){
+  check(txt(f.name)&&txt(f.short)&&list(f.sheets)&&f.sheets.length&&list(f.records));block(f.preview,768);
+  if(f.detail)block(f.detail,2048);
+  for(const d of f.sheets){
+   check(txt(d.name)&&nums(d.matrix,6)&&Math.abs(d.matrix[0]*d.matrix[3]-d.matrix[1]*d.matrix[2])>0&&poly(d.shape)&&list(d.holes,30)&&d.holes.every(h=>poly(h)));
+   if(d.sd)block(d.sd,1280)
+  }
+  for(const r of f.records){
+   check(['zone','route','pin'].includes(r.kind)&&txt(r.title)&&idx(r.layer,p.layers)&&color(r.color)&&poly(r.points,r.kind==='zone'?3:r.kind==='route'?2:1)&&list(r.coverage));
+   check(r.coverage.every(q=>list(q,5)&&idx(q[0],p.campaigns)&&idx(q[1],p.classes)&&txt(q[2])&&(q[3]===null||finite(q[3])&&q[3]>=0&&q[3]<=100)&&color(q[4])))
+  }
+ }
+ for(const v of p.views)check(idx(v.floor,p.floors)&&txt(v.name)&&[v.x,v.y,v.zoom,v.rotation].every(finite)&&list(v.layers)&&v.layers.every(i=>idx(i,p.layers)));
+ check(n===cursor,'The package length does not match its index.')
+}
+async function readProject(file){
+ const h=await file.slice(0,16).arrayBuffer();
+ check(h.byteLength===16&&decodeText.decode(h.slice(0,8))===signature,'Choose a .fieldnotes-mobile file. Full Studio backups open on the PC.');
+ const v=new DataView(h),end=16+v.getUint32(8,true);check(end<=file.size&&end<=32*MiB+16);
+ const buf=new Uint8Array(await file.slice(16,end).arrayBuffer());check(crc32(buf)===v.getUint32(12,true),'The project index failed its integrity check.');
+ const p=JSON.parse(decodeText.decode(buf));checkIndex(p,file.size-end);
+ return {...p,demo:false,data:file,base:end}
+}
+function free(im){
+ if(!im)return;
+ if(im.close)im.close();else if(im instanceof HTMLCanvasElement){im.width=im.height=0}else if(im instanceof Image)im.removeAttribute('src')
+}
+function webpSize(a){
+ const d=new DataView(a.buffer,a.byteOffset,a.byteLength),id=i=>decodeText.decode(a.subarray(i,i+4));
+ check(a.length>=25&&id(0)==='RIFF'&&id(8)==='WEBP');
+ if(id(12)==='VP8 ')return [d.getUint16(26,true)&16383,d.getUint16(28,true)&16383];
+ if(id(12)==='VP8L'){let v=d.getUint32(21,true);return [1+(v&16383),1+((v>>>14)&16383)]}
+ if(id(12)==='VP8X'){check(!(a[20]&2));return [1+a[24]+(a[25]<<8)+(a[26]<<16),1+a[27]+(a[28]<<8)+(a[29]<<16)]}
+ throw Error('Unknown WebP format.')
+}
+async function checkedBlob(p,d){
+ if(p.demo)return d;
+ const [offset,size,w,h,crc]=d,blob=p.data.slice(p.base+offset,p.base+offset+size,'image/webp');
+ const a=new Uint8Array(await blob.arrayBuffer());
+ check(a.length===size&&crc32(a)===crc,'A drawing did not pass its integrity check.');
+ const dims=webpSize(a);check(dims[0]===w&&dims[1]===h,'Invalid image dimensions.');return blob
+}
+async function bitmap(p,d,cached){
+ if(p.demo)return demoImage(d);
+ const blob=cached||await checkedBlob(p,d);
+ let im;
+ if(typeof createImageBitmap==='function'){try{im=await createImageBitmap(blob)}catch{}}
+ if(!im){
+  im=new Image();let url=URL.createObjectURL(blob);
+  try{im.src=url;await im.decode()}finally{URL.revokeObjectURL(url)}
+ }
+ if(im.width!==d[2]||im.height!==d[3]){free(im);throw Error('Decoded image dimensions differ.')}
+ return im
+}
+// A single explicit opt-in local copy, separate from all Studio databases.
+function storeFile(op,value){
+ return new Promise((res,rej)=>{
+  const req=indexedDB.open('FieldnotesPocketViewer.1',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('project');
+  req.onerror=req.onblocked=()=>rej(Error('Local storage is unavailable.'));
+  req.onsuccess=()=>{
+   let db=req.result;
+   try{
+    const tx=db.transaction('project',op==='get'?'readonly':'readwrite'),s=tx.objectStore('project');
+    const a=op==='put'?s.put(value,'last'):op==='get'?s.get('last'):s.delete('last');
+    tx.oncomplete=()=>{db.close();res(a.result)};tx.onabort=()=>{db.close();rej(tx.error)}
+   }catch(e){db.close();rej(e)}
+  }
+ })
+}
+
+// Small, generated training project. The same camera, layers and SD queue serve real packages.
+const tint=['#146c6a','#a86434','#355d84','#885279','#22806a','#a14e54','#8e702d'];
+const rect=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+function demoProject(){
+ const floors=tint.map((color,i)=>{
+  const name='L'+i+'0',sheets=Array.from({length:24},(_,j)=>{
+   let x=(j%6)*840,y=Math.floor(j/6)*600;
+   return {name:'Bay '+String(j+1).padStart(2,'0'),matrix:[840,0,0,600,x,y],shape:rect(x,y,840,600),holes:[],sd:[0,0,1280,914,0,i,j]}
+  });
+  const records=['West','East'].map((v,j)=>{
+   let p=[0,25,50,75,100][(i+2*j)%5];
+   return {kind:'zone',title:name+' '+v,color,layer:0,points:rect(170+2540*j,320,2150,1730),
+   coverage:[[0,0,p===100?'Complete':p?'In progress':'Not started',p,['#90a4af','#ed991a','#377dcc','#377dcc','#138361'][p/25]],[0,1,'Unknown applicability',null,'#afbdc3']]}
+  });
+  records.push({kind:'pin',title:'Lift lobby · '+name,layer:1,color:'#9b4a43',points:[[3340,1230]],coverage:[]},
+   {kind:'route',title:'Access route',layer:2,color:'#2774a1',points:[[400,2100],[2500,2100],[2500,1230],[3340,1230]],coverage:[]});
+  return {name,short:name,sheets,records,preview:[0,0,768,366,0,i],detail:[0,0,2048,975,0,i]}
+ });
+ return {name:'Orchard Hall',demo:true,active:2,bounds:[0,0,5040,2400],floors,layers:['Zones','Wayfinding','Routes'],campaigns:['Autumn inspection'],classes:['Structure','Envelope'],scope:[0,0],
+ views:[{name:'West gallery',floor:2,x:1240,y:920,zoom:3,rotation:0,layers:[0,1]},{name:'Lift lobby',floor:5,x:3340,y:1230,zoom:4,rotation:0,layers:[0,1,2]}]}
+}
+function demoImage(d){
+ const [,,w,h,,i,only]=d,c=document.createElement('canvas');c.width=w;c.height=h;
+ const g=c.getContext('2d'),color=tint[i];
+ g.fillStyle='white';g.fillRect(0,0,w,h);g.scale(w/(only==null?5040:840),h/(only==null?2400:600));
+ for(let j=0;j<24;j++){
+  if(only!=null&&j!==only)continue;
+  g.save();if(only==null)g.translate(j%6*840,Math.floor(j/6)*600);
+  g.fillStyle=color;g.strokeStyle=color;g.lineWidth=5;g.strokeRect(3,3,834,594);
+  g.fillRect(5,5,830,66);g.fillStyle='white';g.font='bold 32px sans-serif';g.fillText('L'+i+'0  /  '+String(j+1).padStart(2,'0'),22,51);
+  g.font='19px sans-serif';g.fillText('ORCHARD   /   PLAN   '+(j+1),547,45);
+  g.fillStyle=color;
+  for(let r=0;r<2;r++)for(let a=0;a<5;a++){
+   let x=26+a*158,y=94+r*264;
+   g.lineWidth=4;g.globalAlpha=.1+(j+r+a+i)%3*.055;g.fillRect(x,y,154,210);g.globalAlpha=1;g.strokeRect(x,y,154,210);
+   g.beginPath();g.moveTo(x,y+83);g.lineTo(x+55,y+83);g.lineTo(x+55,y);g.moveTo(x+80,y+42);g.lineTo(x+154,y+42);
+   g.moveTo(x+10,y+136);g.lineTo(x+146,y+136);g.stroke();
+   g.lineWidth=2;g.beginPath();g.arc(x+10,y+170,30,-Math.PI/2,0);g.stroke();g.strokeRect(x+80,y+154,53,34);
+   if(only!=null||w>1500){g.font='14px sans-serif';g.fillText('R-'+(10*j+r*5+a+1),x+69,y+108);g.fillRect(x+5,y+5,9,9)}
+  }
+  g.restore()
+ }
+ return c
+}
+
+// SD selections identify verified file slices. At most five decoded SD bitmaps are retained.
+// A bounded viewport composite covers wider selections without a full-building raster.
+const previews=new Map(),ready=new Map(),hot=new Map(),badPreviews=new Set();
+let chosen=new Set(),failed=new Set(),detail=null,detailRequest=0,previewJob=0,sdJob=0,queued=0,overlay=null,overlayTask=0,overlayBusy=false;
+const info={previewDecodes:0,sdRequests:0,sdDecodes:0,detailRequests:0,evictions:0};
+function put(map,key,im,count){
+ if(map.has(key))free(map.get(key));map.delete(key);map.set(key,im);
+ while(map.size>count){let k=map.keys().next().value;free(map.get(k));map.delete(k);info.evictions++}
+}
+function touch(map,k){let im=map.get(k);if(im){map.delete(k);map.set(k,im)}return im}
+function clearBitmaps(map){map.forEach(free);map.clear()}
+function discardOverlay(){clearTimeout(queued);overlayTask++;if(overlay)free(overlay.im);overlay=null}
+function clearDetail(){detailRequest++;if(detail?.im)free(detail.im);detail=null}
+function resetImages(){
+ sdJob++;previewJob++;clearDetail();discardOverlay();clearBitmaps(hot);clearBitmaps(previews);ready.clear();badPreviews.clear();chosen.clear();failed.clear();$('busy').hidden=true;
+ for(let k in info)info[k]=0
+}
+function stackRange(){
+ const len=P.floors.length,count=Math.min(len,Math.max(3,Math.min(10,Math.floor((cv.clientHeight-(cv.clientHeight<450?48:84))/44))));
+ const first=clamp(level-Math.floor(count/2),0,len-count);
+ return Array.from({length:count},(_,i)=>first+i)
+}
+async function warm(){
+ const token=++previewJob,p=P;
+ const wanted=flat?[level]:stackRange().sort((a,b)=>Math.abs(a-level)-Math.abs(b-level));
+ for(let i of wanted)touch(previews,i);
+ for(const i of wanted){
+  if(token!==previewJob)return;
+  if(previews.has(i)||badPreviews.has(i))continue;
+  try{
+   const im=await bitmap(p,p.floors[i].preview);
+   if(token!==previewJob){free(im);return}
+   put(previews,i,im,10);info.previewDecodes++;draw()
+  }catch{
+   if(token!==previewJob)return;
+   badPreviews.add(i);note('Preview unavailable on '+p.floors[i].short+'. Reopen an intact copy.',4900);labels();draw()
+  }
+ }
+}
+async function floorDetail(){
+ if(detail){clearDetail();labels();draw();return}
+ if(!floor().detail)return;
+ if(!flat)setMode(true);
+ const token=++detailRequest,p=P,f=floor();
+ detail={pending:true};info.detailRequests++;labels();
+ try{
+  const im=await bitmap(p,f.detail);
+  if(token!==detailRequest){free(im);return}
+  detail={im};draw()
+ }catch{if(token===detailRequest){detail=null;note('Floor detail unavailable. Preview retained.')}}
+ labels()
+}
+function progressSD(){
+ const remaining=chosen.size-ready.size-failed.size;
+ $('busy').hidden=remaining<=0;
+ $('busy').firstElementChild.textContent='Loading SD · '+(ready.size+failed.size)+' / '+chosen.size;
+ $('sdBadge').textContent=(remaining?'…':ready.size)+'/'+(limit||'All');
+ $('drawings').classList.toggle('active',!!chosen.size||!!detail);
+}
+function stopQueue(){if(!P)return;selectSD(new Set(ready.keys()));note('Stopped. '+ready.size+' SD drawings kept.')}
+$('cancelLoad').onclick=stopQueue;
+function returnPreview(){clearDetail();selectSD(new Set());note('Instant Preview · SD released')}
+async function selectSD(next){
+ const token=++sdJob,p=P;
+ chosen=new Set([...next].filter(s=>s.sd).slice(0,cap()));failed.clear();
+ for(const s of ready.keys())if(!chosen.has(s)){ready.delete(s);free(hot.get(s));hot.delete(s)}
+ discardOverlay();labels();draw();
+ const queue=[...chosen].filter(s=>!ready.has(s)).sort((a,b)=>Number(b.floor===level)-Number(a.floor===level));
+ let drawnFloor=-1;
+ if(queue.length&&queue[0].floor!==level){refreshSD();drawnFloor=level}
+ for(let i=0;i<queue.length;i++){
+  if(token!==sdJob)return;
+  const s=queue[i];info.sdRequests++;
+  try{
+   const blob=await checkedBlob(p,s.sd);
+   if(token!==sdJob)return;
+   ready.set(s,blob);
+   if(s.floor===level&&queue[i+1]?.floor!==level&&i+1<queue.length){refreshSD(65);drawnFloor=level}
+  }catch{if(token!==sdJob)return;failed.add(s)}
+  progressSD();if(i%6===5)await tick()
+ }
+ if(token!==sdJob)return;
+ labels();if(drawnFloor!==level)refreshSD();draw();
+ if(failed.size)note(failed.size+' SD drawings were unreadable. The floor preview remains available.',4700);
+ else if(queue.length>1)note(ready.size+' SD drawings ready')
+}
+function toggleSD(s){
+ if(!s?.sd)return;
+ const set=new Set(chosen);
+ if(set.has(s))set.delete(s);
+ else{
+  if(set.size>=cap()){
+   const old=set.values().next().value;
+   panel('SD limit reached');node('p','All '+limit+' slots are in use. Replace '+P.floors[old.floor].short+' · '+old.name+' with '+floor().short+' · '+s.name+'?');
+   btn('Manage drawings',drawingsPanel,'muted');btn('Cancel',close,'muted',actions);
+   btn('Replace oldest',()=>{close();set.delete(old);set.add(s);selectSD(set)},'main',actions);return
+  }
+  set.add(s)
+ }
+ selectSD(set)
+}
+function drawTile(g,m,s,im){
+ const a=mul(m,s.matrix);
+ g.save();g.transform(...a);g.drawImage(im,0,0,1,1);g.restore()
+}
+function inView(s,m,w,h){
+ let loX=Infinity,hiX=-Infinity,loY=Infinity,hiY=-Infinity;
+ for(let p of s.shape){const [x,y]=place(m,...p);loX=Math.min(loX,x);loY=Math.min(loY,y);hiX=Math.max(hiX,x);hiY=Math.max(hiY,y)}
+ return loX<w&&loY<h&&hiX>=0&&hiY>=0
+}
+function refreshSD(delay=0){
+ clearTimeout(queued);const task=++overlayTask;
+ if(!flat||!ready.size||!floor().sheets.some(s=>ready.has(s)))return;
+ queued=setTimeout(()=>composite(task),delay)
+}
+async function composite(task){
+ if(task!==overlayTask||!flat)return;
+ if(overlayBusy||ptrs.size){queued=setTimeout(()=>composite(task),70);return}
+ const p=P,w=cv.clientWidth,h=cv.clientHeight;if(w<2||h<2)return;
+ const m=planMatrix(),ds=floor().sheets.filter(s=>ready.has(s)&&inView(s,m,w,h));
+ if(!ds.length){discardOverlay();draw();return}
+ const scale=Math.min(2,devicePixelRatio||1,Math.sqrt(3200000/w/h),4096/Math.max(w,h));
+ const c=document.createElement('canvas');c.width=Math.ceil(w*scale);c.height=Math.ceil(h*scale);
+ const g=c.getContext('2d');if(!g){free(c);note('Use a smaller SD selection.');return}
+ g.scale(c.width/w,c.height/h);g.imageSmoothingQuality='high';
+ overlayBusy=true;
+ try{
+  for(const s of ds){
+   if(task!==overlayTask)return;
+   let im=touch(hot,s);
+   if(!im){
+    try{im=await bitmap(p,s.sd,ready.get(s))}
+    catch{if(task!==overlayTask)return;ready.delete(s);failed.add(s);labels();note('Unable to decode a selected drawing.');continue}
+    if(task!==overlayTask){free(im);return}
+    info.sdDecodes++;put(hot,s,im,5)
+   }
+   drawTile(g,m,s,im)
+  }
+  if(task!==overlayTask)return;
+  if(overlay)free(overlay.im);overlay={im:c,m,w,h};draw()
+ }finally{if(overlay?.im!==c)free(c);overlayBusy=false}
+}
+function renderSD(g,m){
+ if(!overlay)return;
+ const {im,m:a,w,h}=overlay;
+ const p=inv(a,0,0),q=inv(a,w,0),r=inv(a,0,h);
+ const b=mul(m,[q[0]-p[0],q[1]-p[1],r[0]-p[0],r[1]-p[1],...p]);
+ g.save();g.transform(...b);g.drawImage(im,0,0,1,1);g.restore()
+}
+
+let boxes=[],morph=0,from=0,start=-1000,levBtns=[],ptrs=new Map(),origin=null,moved=false,stackStep=50;
+const boundsRect=()=>rect(...P.bounds);
+function path(g,m,pts,closed=true){
+ g.beginPath();for(let i=0;i<pts.length;i++)g[i?'lineTo':'moveTo'](...place(m,...pts[i]));if(closed)g.closePath()
+}
+function disk(g,x,y,r,bg,stroke,l=1.5){
+ g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fillStyle=bg;g.fill();if(stroke){g.lineWidth=l;g.strokeStyle=stroke;g.stroke()}
+}
+function viewBox(){
+ let W=cv.clientWidth,H=cv.clientHeight,x=W/2,y=H/2-6;
+ const [,,w,h]=P.bounds,co=Math.cos(rotation),si=Math.sin(rotation);
+ const scale=Math.max(1e-12,Math.min((W-24)/(Math.abs(co)*w+Math.abs(si)*h),Math.max(35,H-136)/(Math.abs(si)*w+Math.abs(co)*h)));
+ return {x,y,co,si,scale}
+}
+function planMatrix(){
+ const {x,y,co,si,scale}=viewBox(),[X,Y,w,h]=P.bounds;
+ const a=scale*zoom*co,b=scale*zoom*si;
+ return [a,b,-b,a,x+panX-a*(X+w/2)+b*(Y+h/2),y+panY-b*(X+w/2)-a*(Y+h/2)]
+}
+function contain(){
+ const {x,y,co,si,scale}=viewBox(),[,,w,h]=P.bounds,k=scale*zoom;
+ const dx=(w*Math.abs(co)+h*Math.abs(si))*k/2,dy=(h*Math.abs(co)+w*Math.abs(si))*k/2;
+ const ax=Math.max(0,dx-Math.min(dx,Math.max(24,x-19))+(zoom>1?Math.min(90,dx*.55):0));
+ const ay=Math.max(0,dy-Math.min(dy,Math.max(24,y-80))+(zoom>1?Math.min(110,dy*.6):0));
+ panX=clamp(panX,-ax,ax);panY=clamp(panY,-ay,ay)
+}
+function centerAt(x,y,z=zoom){
+ zoom=clamp(z,1,64);panX=panY=0;
+ const [a,b]=place(planMatrix(),x,y),v=viewBox();
+ panX=v.x-a;panY=v.y-b;contain()
+}
+function focusSheet(s){
+ selectedIndex=floor().sheets.indexOf(s);
+ if(!under(s))[worldX,worldY]=findSpot(s);
+ const a=s.shape.map(p=>p[0]),b=s.shape.map(p=>p[1]);
+ const z=.88*Math.min(cv.clientWidth/(Math.max(...a)-Math.min(...a)),Math.max(74,cv.clientHeight-136)/(Math.max(...b)-Math.min(...b)))/viewBox().scale;
+ centerAt(worldX,worldY,z);hideLocation=false;
+ if(!flat)setMode(true);else{draw();labels();refreshSD()}
+}
+function zoomAt(z,x,y){
+ const scale=clamp(z,1,64),v=viewBox();
+ panX=x-v.x-(x-v.x-panX)*scale/zoom;panY=y-v.y-(y-v.y-panY)*scale/zoom;
+ zoom=scale;contain();labels();draw();refreshSD(100)
+}
+function step(f){
+ let [x,y]=place(planMatrix(),worldX,worldY);
+ if(x<0||x>cv.clientWidth||y<45||y>cv.clientHeight-60){x=cv.clientWidth/2;y=cv.clientHeight/2}
+ zoomAt(zoom*f,x,y)
+}
+function fit(){zoom=1;rotation=panX=panY=0;draw();labels();refreshSD()}
+function buildLevels(){
+ $('levels').replaceChildren();
+ levBtns=P.floors.map((f,i)=>{
+  let b=btn('',()=>setFloor(i),'',$('levels'));b.title=f.name;b.setAttribute('aria-label','Select '+f.name);
+  const l=node('span','','',b);node('b',f.short,'ell',l);return b
+ })
+}
+function positionLevels(){
+ if(!P)return;
+ const el=$('levels'),n=P.floors.length,range=stackRange();
+ el.classList.toggle('vertical',!flat);
+ const H=cv.clientHeight,bar=H<450?0:36;
+ stackStep=Math.min(87,Math.max(44,(H-bar-24)/(range.length+.98)));
+ const top=Math.max(3,((H-bar)-stackStep*range.length)/2);
+ el.style.top=flat?'':top+'px';el.style.bottom=flat?'':Math.max(2,H-top-stackStep*range.length)+'px';
+ for(const [i,b] of levBtns.entries()){
+  b.hidden=!flat&&!range.includes(i);b.style.order=flat?'':n-i;b.style.flex=flat?'':'0 0 '+stackStep+'px';press(b,i===level)
+ }
+ if(flat){
+  const b=levBtns[level];el.scrollLeft=b.offsetLeft+b.offsetWidth/2-el.clientWidth/2;el.scrollTop=0
+ }else{
+  el.scrollLeft=0;el.scrollTop=0
+ }
+}
+function setFloor(i,open=false){
+ if(i<0||i>=P.floors.length)return;
+ if(i!==level){level=i;selectedIndex=-1;clearDetail();discardOverlay()}
+ if(open&&!flat){setMode(true);return}
+ labels();positionLevels();warm();draw();refreshSD()
+}
+function setMode(v){
+ if(flat===v)return;
+ flat=v;from=morph;start=performance.now();if(!flat)discardOverlay();
+ labels();positionLevels();warm();draw();refreshSD()
+}
+function labels(){
+ if(!P)return;
+ const f=floor(),z=zone(),s=currentSheet(),number=s?f.sheets.indexOf(s)+1:0;
+ let a=z?.title||f.name;
+ if(z&&!a.toLowerCase().includes(f.short.toLowerCase()))a=f.short+' · '+a;
+ $('area').textContent=a;
+ $('sheet').textContent=s?(s.review?'⚠ ':'')+(s.name||'Sheet '+number)+(P.demo?' / '+f.sheets.length:'')+(ready.has(s)?' · SD':''):'Outside drawing area';
+ const txt=badPreviews.has(level)?'Preview unavailable':coverage&&z?result(z):detail?(detail.pending?'Loading detail…':'Floor Detail · 2048'):'';
+ $('stat').textContent=txt;$('stat').hidden=!txt;$('stat').style.color=badPreviews.has(level)?'var(--danger)':'';
+ press($('two'),flat);press($('three'),!flat);
+ $('quick').hidden=!flat;$('hint').hidden=flat;
+ $('hint').textContent=P.floors.length>stackRange().length?'More floors in Views · Tap a floor to open':P.floors.length===1?'Tap the plan to open':'Drag to rotate · Tap a floor to open';
+ $('minus').disabled=zoom<=1.001;$('plus').disabled=zoom>=63.99;
+ $('fit').textContent=zoom<=1.001?'Fit':Number(zoom.toFixed(1))+'×';
+ $('frame').disabled=!s;$('frame').onclick=()=>{if(s)focusSheet(s)};
+ const load=$('load');load.classList.toggle('on',!!s&&ready.has(s));
+ load.textContent=!s?.sd?'Drawings':failed.has(s)?'Retry SD':ready.has(s)?'SD on ✓':chosen.has(s)?'Cancel SD':'Load SD';
+ load.onclick=()=>!s?.sd?drawingsPanel():failed.has(s)?selectSD(chosen):toggleSD(s);
+ load.setAttribute('aria-label',ready.has(s)?'Unload SD · '+s.name:load.textContent);
+ $('coverage').classList.toggle('active',coverage);$('layers').classList.toggle('active',showLayers.size!==P.layers.length);
+ progressSD();
+ cv.setAttribute('aria-label',f.name+' · '+(s?s.name:'Outside drawing')+' · '+(flat?'2D Plan':'3D Stack'))
+}
+function vectors(g,m,f,active,twod){
+ const factor=twod?1:.7;
+ for(const r of f.records){
+  if(!showLayers.has(r.layer))continue;
+  let color=r.color;
+  if(r.kind==='zone'){
+   const selected=active&&inside(r.points);
+   if(!coverage&&!selected&&!twod)continue;
+   if(coverage)color=fact(r)?.[4]||'#8c9fa7';else if(selected)color='#00786c';
+   path(g,m,r.points);g.fillStyle=color+(coverage?'60':selected?'26':'10');g.fill();
+   g.lineWidth=(selected?2:1.15)*factor;g.strokeStyle=color+(selected||coverage?'ff':'96');g.stroke()
+  }else if(r.kind==='pin'){
+   const [x,y]=place(m,...r.points[0]);disk(g,x,y,twod?5:3,color,'#fff',1.5)
+  }else if(r.kind==='route'&&twod){
+   path(g,m,r.points,false);g.strokeStyle=color;g.lineWidth=2.2;g.setLineDash([6,3]);g.stroke();g.setLineDash([])
+  }
+ }
+}
+function draw(){if(P&&!renderID)renderID=requestAnimationFrame(paintMap)}
+function paintMap(t){
+ renderID=0;if(!P)return;
+ const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(2,devicePixelRatio||1,Math.sqrt(4300000/(w*h)),4096/Math.max(w,h));
+ if(w<5||h<5)return;
+ if(cv.width!==Math.round(d*w)||cv.height!==Math.round(d*h)){cv.width=Math.round(d*w);cv.height=Math.round(d*h)}
+ ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);ctx.lineJoin='round';
+ const phase=reduce.matches?1:clamp((t-start)/235,0,1);
+ morph=from+((flat?1:0)-from)*(1-(1-phase)**3);
+ if(phase<1)draw();
+ const range=stackRange(),[X,Y,W,H]=P.bounds,co=Math.cos(yaw),si=Math.sin(yaw),mt=planMatrix();
+ const left=Math.max(62,$('levels').classList.contains('vertical')?$('levels').offsetLeft+57:62);
+ const bh=range.length===1?h*.57:Math.max(30,Math.min(h*.45,stackStep*(range.length===2?2.9:2.25),h-(h<450?0:36)-(range.length-1)*stackStep-22));
+ const k=Math.min((w-left-17)/(Math.abs(co)*W+Math.abs(si)*H),bh/((Math.abs(si)*W+Math.abs(co)*H)*tilt));
+ const rectPts=boundsRect(),centers=[],isPlan=morph>.999;
+ const a=co*k,b=si*k*tilt,c=-si*k,e=co*k*tilt;
+ boxes=[];
+ for(const [j,i] of range.entries()){
+  let y=(h-(h<450?0:36))/2+((range.length-1)*.5-j)*stackStep;
+  if(i!==level)y+=Math.sign(level-i)*(Math.min(5,stackStep*.07)+40*morph);
+  const m=[a,b,c,e,(w+left-8)/2-a*(X+W/2)-c*(Y+H/2),y-b*(X+W/2)-e*(Y+H/2)];
+  boxes[i]=i===level?m.map((v,j)=>v+(mt[j]-v)*morph):m;centers[i]=place(boxes[i],worldX,worldY)
+ }
+ function plane(i){
+  let f=P.floors[i],m=boxes[i],active=i===level;
+  if(!active&&isPlan)return;
+  const im=active&&isPlan&&detail?.im||previews.get(i);
+  ctx.save();ctx.globalAlpha=active?1:(1-morph)*.92;
+  path(ctx,m,rectPts);ctx.fillStyle='#fff';ctx.shadowColor='rgba(25,53,61,.19)';
+  ctx.shadowBlur=active?9:4;ctx.shadowOffsetY=active?4:2;ctx.fill();ctx.shadowColor='transparent';
+  if(im){
+   ctx.save();ctx.globalAlpha*=active?1:.78;ctx.transform(...m);
+   ctx.imageSmoothingQuality=ptrs.size?'low':'medium';ctx.drawImage(im,X,Y,W,H);ctx.restore()
+  }else{
+   const [u,v]=place(m,X+W/2,Y+H/2);ctx.fillStyle='#526872';ctx.textAlign='center';ctx.font='12px system-ui';ctx.fillText(f.short+(badPreviews.has(i)?' · unavailable':' …'),u,v)
+  }
+  if(active&&isPlan)renderSD(ctx,mt);
+  path(ctx,m,rectPts);ctx.lineWidth=active?2.2:1;ctx.strokeStyle=active?'#066e69':'#789396';ctx.stroke();
+  ctx.save();ctx.clip();
+  vectors(ctx,m,f,active,isPlan);
+  if(active&&morph>.45){
+   const hit=currentSheet();
+   for(const s of f.sheets){
+    if(s!==hit&&!ready.has(s))continue;
+    path(ctx,m,s.shape);ctx.strokeStyle=s===hit?'#e05422':'#008b79';ctx.lineWidth=s===hit?2.4:1.5;ctx.stroke();for(const hole of s.holes){path(ctx,m,hole);ctx.stroke()}
+   }
+  }
+  ctx.restore();ctx.restore()
+ }
+ if(!isPlan)for(const i of range)if(i!==level)plane(i);
+ plane(level);
+ const [x,y]=centers[level];
+ if(!hideLocation&&worldX>=X&&worldX<=X+W&&worldY>=Y&&worldY<=Y+H){
+  if(!isPlan){
+   ctx.save();ctx.globalAlpha=1-morph;ctx.beginPath();
+   for(const [j,i] of range.entries())ctx[j?'lineTo':'moveTo'](...centers[i]);
+   ctx.lineWidth=1.7;ctx.strokeStyle='#983b20ed';ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);
+   for(let i of range)if(i!==level)disk(ctx,...centers[i],3.8,'#fff','#b14721',1.6);ctx.restore()
+  }
+  disk(ctx,x,y,16,'#ed622135');disk(ctx,x,y,8.6,'#df521d','#fff',2.7);disk(ctx,x,y,2.9,'#fff')
+ }
+}
+function tap(x,y){
+ if(!flat){
+  let best=Infinity,i0=-1;
+  for(const i of stackRange()){
+   if(!boxes[i])continue;
+   let [a,b]=inv(boxes[i],x,y),[X,Y,w,h]=P.bounds;
+   const score=Math.abs((b-Y)/h-.5);
+   if(a>=X&&a<=X+w&&b>=Y&&b<=Y+h&&score<best){best=score;i0=i}
+  }
+  if(i0>=0)setFloor(i0,true);
+ }else{
+  let [a,b]=inv(planMatrix(),x,y),[X,Y,w,h]=P.bounds;
+  if(a>=X&&a<=X+w&&b>=Y&&b<=Y+h){
+   worldX=a;worldY=b;selectedIndex=-1;hideLocation=false;labels();draw()
+  }
+ }
+}
+function local(e){const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+function pinch(){
+ const [a,b]=[...ptrs.values()];return [(a[0]+b[0])/2,(a[1]+b[1])/2,Math.max(3,Math.hypot(a[0]-b[0],a[1]-b[1]))]
+}
+cv.onpointerdown=e=>{
+ if(!P||e.button!==0)return;cv.setPointerCapture(e.pointerId);const p=local(e);ptrs.set(e.pointerId,p);
+ if(ptrs.size===1){origin=p;moved=false}else moved=true
+};
+cv.onpointermove=e=>{
+ if(!ptrs.has(e.pointerId))return;
+ const last=ptrs.get(e.pointerId),p=local(e),b=ptrs.size===2?pinch():null;ptrs.set(e.pointerId,p);
+ if(b){if(flat){let a=pinch();panX+=a[0]-b[0];panY+=a[1]-b[1];zoomAt(zoom*a[2]/b[2],a[0],a[1])}return}
+ if(ptrs.size!==1||!origin||!moved&&Math.hypot(p[0]-origin[0],p[1]-origin[1])<5)return;
+ moved=true;
+ if(flat){panX+=p[0]-last[0];panY+=p[1]-last[1];contain();refreshSD(120)}
+ else{yaw=clamp(yaw+(p[0]-last[0])*.006,-1.18,1.18);tilt=clamp(tilt+(p[1]-last[1])*.0024,.23,.8)}
+ draw()
+};
+cv.onpointerup=e=>{
+ if(!ptrs.delete(e.pointerId))return;
+ if(!moved&&origin&&Math.hypot(...local(e).map((v,i)=>v-origin[i]))<7)tap(...local(e));
+ else if(!ptrs.size&&flat)refreshSD(25)
+};
+cv.onpointercancel=cv.onlostpointercapture=e=>{if(ptrs.delete(e.pointerId))moved=true};
+cv.addEventListener('wheel',e=>{if(flat){e.preventDefault();zoomAt(zoom*Math.exp(-e.deltaY*.002),...local(e))}},{passive:false});
+cv.onkeydown=e=>{
+ if(!P)return;
+ if(e.key==='ArrowUp'||e.key==='ArrowDown')setFloor(level+(e.key==='ArrowUp'?1:-1));
+ if(e.key==='Enter')setMode(!flat);
+ if(flat&&['+','=','-'].includes(e.key))step(e.key==='-'?1/1.6:1.6)
+};
+$('minus').onclick=()=>step(1/1.65);$('plus').onclick=()=>step(1.65);$('fit').onclick=fit;
+$('two').onclick=()=>setMode(true);$('three').onclick=()=>setMode(false);
+new ResizeObserver(()=>{if(P){contain();positionLevels();draw();warm();refreshSD(100)}}).observe(cv);
+
+function drawingsPanel(backState){
+ const all=sheets().filter(s=>s.sd),local=floor().sheets.filter(s=>s.sd);
+ let pending=new Set(backState?.set||chosen),nextLimit=backState?.limit??limit,loadedOnly=false;
+ panel('SD drawings');
+ const capHint=node('p','Choose a project-wide limit. Zooming never selects drawings.');
+ const seg=node('div','','seg'),options=[1,2,3,4,5,0];
+ const buttons=options.map(n=>btn(n?String(n):'All',()=>{
+  nextLimit=n;msg.textContent='';
+  if(n&&pending.size>n){pending=new Set([...pending].slice(-n));msg.textContent='Only the last '+n+' selections will be kept when you apply.'}
+  update()
+ },'',seg));
+ const msg=node('small');
+ const line=node('div','','line');
+ const nearest=btn('Near pin',()=>{
+  const ordered=local.slice().sort((a,b)=>dist(a)-dist(b));
+  pending=new Set(ordered.slice(0,nextLimit||local.length));loadedOnly=false;
+  msg.textContent='This selection replaces the previous set.';update()
+ },'muted',line);
+ const entire=btn('All floors',()=>{pending=new Set(all);msg.textContent='All exported drawings selected. Only the visible area is decoded.';update()},'muted',line);
+ const reset=btn('Clear',()=>{pending.clear();loadedOnly=false;msg.textContent='';update()},'muted',line);
+ const heading=node('div','','line'),count=node('strong','','',heading);
+ const filter=btn('Selected',()=>{loadedOnly=!loadedOnly;update()},'muted',heading);filter.style.flex='none';
+ const search=node('input');search.type='search';search.placeholder='Find a drawing';search.setAttribute('aria-label','Find a drawing');
+ const rows=node('div','','rows');
+ if(floor().detail)btn(detail?'Turn off Floor Detail':'Load Floor Detail · 2048 px',()=>{close();floorDetail()},'muted');
+ const back=btn('Preview only',()=>{close();returnPreview()},'muted',actions);
+ const apply=btn('',()=>{
+  if(nextLimit&&pending.size>nextLimit)return;
+  const commit=()=>{
+   close();limit=nextLimit;try{localStorage.setItem('pocket.cap',String(limit))}catch{}
+   if(!flat&&pending.size)setMode(true);selectSD(pending)
+  };
+  if(!nextLimit&&pending.size>5){
+   panel('Load '+pending.size+' SD drawings?');
+   const size=[...pending].reduce((n,s)=>n+s.sd[1],0)/MiB;
+   node('p',(size?'About '+size.toFixed(1)+' MiB of compressed images. ':'')+'Each drawing will be checked in turn. Up to five SD bitmaps are kept for the current view. You can stop at any time.','message');
+   node('p','Selections on other floors are ready when you switch floors. A large set can take longer to display.');
+   btn('Back',()=>drawingsPanel({set:pending,limit:nextLimit}),'muted',actions);btn('Load all selected',commit,'main',actions)
+  }else commit()
+ },'main',actions);
+ function dist(s){if(s===currentSheet())return -1;let [x,y]=place(s.matrix,.5,.5);return Math.hypot(worldX-x,worldY-y)}
+ function update(){
+  const target=currentSheet(),term=search.value.toLowerCase().trim(),n=pending.size;
+  buttons.forEach((b,i)=>press(b,options[i]===nextLimit));
+  nearest.textContent=nextLimit?'Nearest '+Math.min(nextLimit,local.length):'All on '+floor().short;
+  nearest.disabled=!local.length;entire.hidden=!!nextLimit;reset.disabled=!n;back.disabled=!chosen.size&&!detail;
+  msg.hidden=!msg.textContent;filter.textContent=loadedOnly?'This floor':'Selected ('+n+')';
+  count.textContent=loadedOnly?'All levels':floor().short+' · '+local.length+' available';
+  apply.textContent=n?'Load SD · '+n+' / '+(nextLimit||'All'):'Apply · 0 selected';
+  if(!all.length){
+   capHint.textContent='This file contains floor images only. In Studio, enable “Include SD drawings” when exporting.';
+   for(let a of [seg,heading,line,search,rows,apply])a.hidden=true;
+   return
+  }
+  rows.replaceChildren();
+  const ds=loadedOnly?[...pending]:term?all:local;
+  const filtered=ds.filter(s=>!term||(P.floors[s.floor].short+' '+s.name).toLowerCase().includes(term));
+  const list=filtered.slice(0,300);
+  for(const s of list){
+   let prefix=(loadedOnly||term)?P.floors[s.floor].short+' · ':'';
+   const sub=[s===target?'At pin':'',s.review?'Alignment review':'',failed.has(s)?'Retry needed':ready.has(s)?'Ready':'',s.sd[2]+' × '+s.sd[3]].filter(Boolean).join(' · ');
+   const b=row(rows,prefix+s.name,sub,()=>{
+    if(pending.has(s))pending.delete(s);
+    else if(nextLimit&&pending.size>=nextLimit){msg.textContent='Limit reached. Deselect a drawing or raise the limit.';msg.hidden=false;body.scrollTop=0;return}
+    else pending.add(s);
+    msg.textContent='';const scroll=body.scrollTop;update();body.scrollTop=scroll
+   },pending.has(s),s===target?'Here':'');
+   b.dataset.key=s.key
+  }
+  if(!filtered.length)node('p','No matching drawings.','message',rows);
+  if(filtered.length>list.length)node('p','Refine the search to see more drawings.','message',rows)
+ }
+ search.oninput=update;update()
+}
+function locationPanel(){
+ const f=floor(),s=currentSheet(),z=zone();
+ panel(f.short+' · Location');
+ node('p',(z?z.title+' · ':'')+(s?s.name:'Outside drawing area'),'message');
+ if(s?.review)node('p','Studio flags this alignment for review.','alert');
+ if(z&&P.campaigns.length)node('p',P.campaigns[campaign]+' · '+P.classes[classification]+' · '+result(z));
+ if(s){
+  btn('Zoom to drawing',()=>{close();focusSheet(s)},'main');
+  if(s.sd)btn(chosen.has(s)?'Unload this SD drawing':'Load this SD drawing',()=>{close();setMode(true);toggleSD(s)},'muted')
+ }
+ const here=f.sheets.filter(u=>u!==s&&under(u));
+ if(here.length){node('h3','Other drawings here');for(let item of here)btn(item.name,()=>{selectedIndex=f.sheets.indexOf(item);close();labels();draw()})}
+ btn(hideLocation?'Show location marker':'Hide location marker',()=>{hideLocation=!hideLocation;close();draw()},'muted');
+ btn('Fit building',()=>{close();setMode(true);fit()},'muted',actions)
+}
+function layerPanel(){
+ panel('Layers');
+ const t=btn(detail?(detail.pending?'Cancel Floor Detail':'Return to 768 px preview'):'Load Floor Detail · 2048 px',()=>{close();floorDetail()},'muted');
+ t.disabled=!floor().detail;if(t.disabled)t.textContent='No Floor Detail in this package';
+ node('small','Floor Detail lasts on this level only. SD drawings remain independent.');
+ node('h3','Information layers');
+ const rows=node('div','','rows');
+ if(!P.layers.length)node('p','This package has no visible records.','message',rows);
+ const buttons=P.layers.map((name,i)=>row(rows,name,floor().records.filter(r=>r.layer===i).length+' records on '+floor().short,()=>{
+  if(showLayers.has(i))showLayers.delete(i);else showLayers.add(i);labels();draw();layerPanel()
+ },showLayers.has(i)));
+ if(buttons.length)btn(showLayers.size===P.layers.length?'Hide all layers':'Show all layers',()=>{showLayers=showLayers.size===P.layers.length?new Set():new Set(P.layers.keys());labels();draw();layerPanel()});
+ btn('Done',close,'main',actions)
+}
+function coveragePanel(){
+ panel('Inspection coverage');
+ if(!P.campaigns.length||!P.classes.length){
+  node('p','No inspection coverage in this package. Choose visible Zone layers and include inspection coverage when exporting.','message');return
+ }
+ const bar=node('div','','line');
+ picker(bar,'Campaign',P.campaigns,campaign,i=>{campaign=i;refresh()});
+ picker(bar,'Classification',P.classes,classification,i=>{classification=i;refresh()});
+ const summary=node('div','','message'),rows=node('div','','rows');
+ const toggle=btn('',()=>{coverage=!coverage;labels();draw();close()},'main',actions);
+ function refresh(){
+  const zs=records().filter(r=>r.kind==='zone'),a=zs.filter(r=>!!fact(r));
+  summary.textContent=floor().short+' · '+a.length+' of '+zs.length+' visible zones assessed';
+  rows.replaceChildren();if(!zs.length)node('small','No visible Zones. Check Layers or select another floor.','',rows);
+  for(const r of zs){
+   const b=row(rows,r.title,result(r),()=>{coverage=true;goRecord(r)});
+   const dot=node('i','','dot',null);dot.style.backgroundColor=fact(r)?.[4]||'#8c9fa7';b.prepend(dot)
+  }
+  toggle.textContent=coverage?'Hide coverage colours':'Show coverage colours';labels();draw()
+ }
+ refresh()
+}
+function goRecord(r){
+ let p=r.points[0];
+ if(r.kind==='zone'){
+  const s={shape:r.points,holes:[],matrix:[1,0,0,1,0,0]};
+  const m=s.shape.map(pt=>pt[0]),n=s.shape.map(pt=>pt[1]);
+  s.matrix=[Math.max(...m)-Math.min(...m),0,0,Math.max(...n)-Math.min(...n),Math.min(...m),Math.min(...n)];
+  p=findSpot(s)
+ }
+ close();[worldX,worldY]=p;selectedIndex=-1;hideLocation=false;centerAt(worldX,worldY,Math.max(zoom,1.65));setMode(true);labels();refreshSD();draw();note(r.title,1500)
+}
+function viewsPanel(){
+ panel('Views');
+ const reset=btn(flat?'Fit building':'Reset 3D Stack',()=>{close();if(flat)fit();else{yaw=-.245;tilt=.45;draw()}});
+ if(P.views.length){
+  node('h3','Saved viewpoints');const vs=node('div','','rows');
+  for(const v of P.views)row(vs,v.name,P.floors[v.floor].short,()=>{
+   close();selectedIndex=-1;hideLocation=false;rotation=v.rotation;worldX=v.x;worldY=v.y;showLayers=new Set(v.layers);
+   centerAt(worldX,worldY,v.zoom);setFloor(v.floor,true)
+  })
+ }
+ node('h3','Floors');const fr=node('div','','rows');
+ P.floors.forEach((f,i)=>row(fr,f.name,f.sheets.length+' drawings',()=>{close();setFloor(i)},i===level));
+ const rs=records();
+ if(rs.length){node('h3',floor().short+' · Visible records');const list=node('div','','rows');
+  for(let r of rs)row(list,r.title,P.layers[r.layer]+' · '+r.kind,()=>goRecord(r))
+ }
+}
+async function projectPanel(){
+ panel('Project');
+ node('strong',P.name);node('p',P.floors.length+' floors · '+sheets().length+' drawings · '+sheets().filter(s=>s.sd).length+' SD available'+(P.demo?' · Built-in demo':' · '+(P.data.size/MiB).toFixed(1)+' MiB'));
+ if(!P.demo)node('small','Read-only snapshot · '+new Date(P.created).toLocaleString());
+ btn('Open .fieldnotes-mobile',chooseFile,'main');
+ const store=node('div','','line');
+ if(!P.demo)btn('Keep on device',async e=>{
+  const b=e.currentTarget;b.disabled=true;
+  try{await storeFile('put',{blob:P.data.slice(0,P.data.size,'application/octet-stream')});close();note('One local project saved. Keep your original file too.',4200)}
+  catch{b.disabled=false;node('p','Local save unavailable. Keep a copy of the mobile file.','alert')}
+ },'muted',store);
+ const remove=btn('Remove local copy',()=>{
+  panel('Remove local copy?');node('p','The current view stays open. The next launch will use the demo until you open another file.');
+  btn('Cancel',close,'muted',actions);btn('Remove',async()=>{try{await storeFile('delete');close();note('Local copy removed')}catch{close();note('Local storage unavailable')}},'warn',actions)
+ },'warn',store);
+ remove.hidden=true;
+ storeFile('get').then(a=>{remove.hidden=!a}).catch(()=>{});
+ node('small','Keep on device replaces the previous local copy. A saved project reopens in preview mode. Browser storage can be cleared, so keep the portable file.');
+ if(!P.demo)btn('Explore the built-in demo',()=>{close();openProject(null)});
+ node('h3','Display');
+ node('p','The orange marker is a map reference, independent of GPS. Tap a floor for 2D. Tap a drawing to move the orange marker. Use the location label to frame a sheet. Changing floors preserves the building coordinates.');
+ node('p','Only manual selections enable SD or Floor Detail. Use Drawings → Preview only to release them.');
+ node('small','Cache · '+previews.size+' floor previews · '+ready.size+' SD ready · '+hot.size+' decoded · '+info.evictions+' evictions');
+ node('small','Pocket 1.0 · Read-only · Local processing · For orientation, not dimensional checks.');
+}
+$('coverage').onclick=coveragePanel;$('pinInfo').onclick=locationPanel;$('more').onclick=projectPanel;
+$('drawings').onclick=drawingsPanel;$('layers').onclick=layerPanel;$('views').onclick=viewsPanel;
+$('open').onclick=chooseFile;
+
+async function openProject(file){
+ const token=++openToken;
+ try{
+  const p=file?await readProject(file):demoProject();
+  const im=await bitmap(p,p.floors[p.active].preview);
+  if(token!==openToken){free(im);return}
+  resetImages();ptrs.clear();close();$('note').hidden=true;
+  P=p;level=p.active;
+  p.floors.forEach((f,i)=>f.sheets.forEach((s,j)=>{s.floor=i;s.key=i+'-'+j}));
+  put(previews,level,im,10);info.previewDecodes++;
+  flat=false;morph=from=panX=panY=rotation=0;start=-1000;zoom=1;yaw=-.245;tilt=.45;
+  const [x,y,w,h]=P.bounds;
+  worldX=x+w*(P.demo ? .246 : .5);worldY=y+h*(P.demo ? .379 : .5);
+  if(!P.demo){
+   const area=floor().records.find(r=>r.kind==='zone');
+   if(area){
+    const avg=[0,1].map(j=>area.points.reduce((n,pt)=>n+pt[j],0)/area.points.length);
+    if(inside(area.points,...avg)&&floor().sheets.some(s=>under(s,...avg)))[worldX,worldY]=avg
+   }
+  }
+  if(!floor().sheets.some(s=>under(s)))[worldX,worldY]=findSpot(floor().sheets[0]);
+  selectedIndex=-1;hideLocation=false;coverage=false;
+  showLayers=new Set(P.layers.keys());
+  campaign=p.campaigns[p.scope[0]]?p.scope[0]:0;classification=p.classes[p.scope[1]]?p.scope[1]:0;
+  $('word').textContent=P.demo?'Fieldnotes  /  Demo':'Fieldnotes  /  '+P.floors.length+(P.floors.length===1?' floor':' floors');
+  $('title').textContent=p.name;
+  buildLevels();positionLevels();labels();draw();warm()
+ }catch(e){if(token===openToken)error(e.message||'Unable to read the mobile file.')}
+}
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openProject(f)};
+try{const n=localStorage.getItem('pocket.cap');if(['0','1','2','3','4','5'].includes(n))limit=+n}catch{}
+async function startPocket(){
+ await openProject(null);
+ const token=openToken;
+ try{
+  const v=await storeFile('get');
+  if(v?.blob&&token===openToken&&!tray.open&&userIdle)await openProject(v.blob)
+ }catch{}
+}
+let userIdle=true;
+window.addEventListener('pointerdown',()=>userIdle=false,{once:true});
+startPocket();
+if ('serviceWorker' in navigator && ['https:','http:'].includes(location.protocol)) navigator.serviceWorker.register('./sw.js').catch(()=>note('Offline app cache unavailable. Keep the standalone HTML.'));
+
+})();
+</script>
+</body>
+</html>
